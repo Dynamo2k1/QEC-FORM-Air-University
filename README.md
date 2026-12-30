@@ -129,7 +129,8 @@ QEC-FORM-Air-University/
 ## 🔐 Security & Privacy
 
 - You type your password only on Google's own page; the tool never sees it
-- Your sign-in is kept in a separate browser profile on your computer. On a shared computer, run `--forget` when you are done
+- Your sign-in is kept in a separate browser profile on your computer; `--forget` deletes it
+- Do not use it on a computer that other people are logged in to. While it runs, programs on the same computer can control its browser window through a local port (not reachable from the network)
 - The tool itself only works on `portals.au.edu.pk`, and on Google's "Choose an account" page it selects your university account
 - Source code is fully open — audit it yourself
 
