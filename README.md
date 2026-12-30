@@ -3,7 +3,7 @@
 # 🎓 QEC Auto-Filler — Air University
 
 **Automatically fills all QEC evaluation forms on the Air University portal.**
-No Python. No setup. Just run and done.
+Sign in with Google once. It fills in the rest.
 
 [![Release](https://img.shields.io/github/v/release/Dynamo2k1/QEC-FORM-Air-University?style=flat-square&color=brightgreen)](https://github.com/Dynamo2k1/QEC-FORM-Air-University/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
@@ -13,96 +13,62 @@ No Python. No setup. Just run and done.
 
 ---
 
-## ⚡ Download & Run (No Install Needed)
+## ⚡ Run It
 
-> Go to [**Releases**](https://github.com/Dynamo2k1/QEC-FORM-Air-University/releases/latest) and download the file for your OS.
+It is a command-line tool for Windows and Linux. You need **Chrome, Edge, Brave or Chromium**; there are no pip packages, no virtualenv and no ChromeDriver.
 
-| OS | File to Download | How to Run |
-|---|---|---|
-| 🪟 Windows | `QEC-AutoFiller-Windows.exe` | Double-click it |
-| 🐧 Linux | `QEC-AutoFiller-Linux` | `chmod +x QEC-AutoFiller-Linux && ./QEC-AutoFiller-Linux` |
+**With Python 3.8+**
 
-**The only requirement:** Google Chrome (or Chromium) must be installed on your machine.
+```bash
+python3 QEC-FORM.py            # Windows: python QEC-FORM.py
+```
 
-- Windows: [Download Chrome](https://www.google.com/chrome/)
-- Linux: `sudo apt install google-chrome-stable` or `sudo apt install chromium-browser`
+**Without Python**, download the file for your system from [**Releases**](https://github.com/Dynamo2k1/QEC-FORM-Air-University/releases/latest):
 
-> **First run note:** On first launch, the tool auto-downloads the correct ChromeDriver (~6 MB) and caches it. After that it starts instantly.
+```bash
+chmod +x QEC-AutoFiller-Linux
+./QEC-AutoFiller-Linux         # Windows: QEC-AutoFiller-Windows.exe
+```
+
+1. A browser window opens on the student portal.
+2. The first time, sign in with your Air University Google account. Later runs reuse that sign-in until Google asks again.
+3. The tool opens **QEC Feedback** and fills and submits every pending form.
+
+| Option | What it does |
+|---|---|
+| `--dry-run` | Fills one entry per form and submits nothing |
+| `--forget` | Deletes the remembered sign-in |
+
+> Releases older than v3.0.0 no longer work, because the portal removed the page they used to log in.
 
 ---
 
 ## 🤖 What It Does
 
-After you enter your AU Registration ID and Password, it automatically:
+For each pending entry in **Student Course Evaluation**, **Teacher Evaluation** and **Online Learning Feedback**, it marks every answer **A (Strongly Agree)**, fills in the comments and submits. Then it checks what the portal still lists as pending.
 
-1. **Logs in** to the QEC portal
-2. **Student Course Evaluation** — selects every course, marks all answers **A (Strongly Agree)**, fills comments, submits
-3. **Teacher Evaluation** — same for all teachers
-4. **Online Learning Feedback** — fills and submits
-
-All running **headless** (no browser window pops up). Your credentials are **never saved**.
-
-```
-==========================================================
-    QEC Auto-Filler  —  Air University Student Portal
-==========================================================
-
-  Enter your QEC portal credentials.
-  Your password is NEVER saved — used only this session.
-
-  AU Registration ID : 123456
-  Password           :
-
-  Opening QEC portal...
-  Logged in successfully!
-
-  Filling QEC forms...
-
-  [1/3] Student Course Evaluation
-     Entry #1 submitted.
-     Entry #2 submitted.
-  Done: Course Evaluation (2 entries)
-
-  [2/3] Teacher Evaluation
-     Entry #1 submitted.
-  Done: Teacher Evaluation (1 entries)
-
-  [3/3] Online Learning Feedback
-     Entry #1 submitted.
-  Done: Online Learning Feedback (1 entries)
-
-==========================================================
-  All QEC forms filled successfully!
-==========================================================
-```
+| Output | Meaning |
+|---|---|
+| `SENT` | Submitted; the portal's own message is shown next to it |
+| `UNSURE` | The connection dropped while submitting. The tool does not send it again; see whether a `CHECK` line follows |
+| `CHECK` | Still listed as pending, so look at it in the portal |
+| `SKIPPED` | A required field could not be filled, so nothing was submitted |
 
 ---
 
 ## ✏️ Customize Comments
 
-Before building, open `QEC-FORM.py` and find `main()` near the bottom:
-
-```python
-# Change these to whatever comments you want
-process_proforma(driver, wait, "Course Evaluation",
-                 "Great course overall!")
-
-process_proforma(driver, wait, "Teacher Evaluation",
-                 ["Good.", "Excellent teaching!"])
-
-process_proforma(driver, wait, "Online Learning Feedback",
-                 "Smooth online experience!")
-```
+Edit the settings at the top of `QEC-FORM.py`: `RATING` is the answer to every question, and `FORMS` holds the comments (at most 100 characters each).
 
 ---
 
 ## 🔨 Build It Yourself
 
-Want to compile from source? All build scripts are included.
+Each system builds its own file: the Windows EXE must be built on Windows. The **Build binaries** workflow in the Actions tab builds both.
 
 ### 🪟 Windows
 
-**Requirements:** Python 3 · Google Chrome
+**Requirements:** Python 3
 
 ```bat
 # 1. Clone the repo
@@ -118,7 +84,7 @@ dist\QEC-AutoFiller-Windows.exe
 
 ### 🐧 Linux
 
-**Requirements:** Python 3 · Chrome or Chromium
+**Requirements:** Python 3 with `venv`
 
 ```bash
 # 1. Clone the repo
@@ -152,19 +118,19 @@ QEC-FORM-Air-University/
 
 | Problem | Fix |
 |---|---|
-| `Could not start Chrome` | Install Chrome or Chromium (see above) |
-| Login failed | Check Registration ID (digits only) and password |
-| Forms say already submitted | Those forms are already done — nothing to fill |
-| Slow internet / timeout | Edit script: change `WebDriverWait(driver, 20)` → `40` |
+| `No Chrome, Chromium, Edge or Brave found` | Install one of them |
+| QEC does not open after signing in | Click **QEC Feedback** in the portal menu; the tool continues from there |
+| `Nothing pending` | Those forms are already done |
+| Slow portal / timeout | Raise `PAGE_TIMEOUT` at the top of the script |
 | Linux: Permission denied | Run `chmod +x QEC-AutoFiller-Linux` first |
-| Windows Defender warning | Click "More info" → "Run anyway" (false positive for unsigned EXE) |
 
 ---
 
 ## 🔐 Security & Privacy
 
-- Credentials are **never stored** anywhere — only held in memory during the session
-- All network traffic goes only to `portals.au.edu.pk`
+- You type your password only on Google's own page; the tool never sees it
+- Your sign-in is kept in a separate browser profile on your computer. On a shared computer, run `--forget` when you are done
+- The tool itself only works on `portals.au.edu.pk`, and on Google's "Choose an account" page it selects your university account
 - Source code is fully open — audit it yourself
 
 ---

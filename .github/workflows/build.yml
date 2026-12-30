@@ -1,0 +1,28 @@
+name: Build binaries
+
+# Start it from the Actions tab. The two files appear under "Artifacts".
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - {os: windows-latest, name: QEC-AutoFiller-Windows}
+          - {os: ubuntu-22.04, name: QEC-AutoFiller-Linux}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyinstaller
+      - run: pyinstaller --onefile --console --name ${{ matrix.name }} QEC-FORM.py
+      - run: ./dist/${{ matrix.name }} --help
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: dist/*

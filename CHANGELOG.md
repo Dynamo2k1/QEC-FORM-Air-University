@@ -4,6 +4,26 @@ All notable changes to QEC Auto-Filler are documented here.
 
 ---
 
+## [v3.0.0] — 2026-12-30
+
+### Changed
+- You sign in on Google's page, because the portal removed its ID/password login. The sign-in is remembered
+- No dependencies: Selenium and ChromeDriver are gone
+- The browser window is visible, since you sign in there
+
+### Added
+- `--dry-run` fills one entry per form and submits nothing
+- `--forget` deletes the remembered sign-in
+- Dropped connections are retried when loading pages, but the tool never repeats a submission
+- GitHub workflow that builds the Windows and Linux files
+
+### Fixed
+- Teacher Evaluation: the required course is now selected
+- Success is no longer reported while entries are still pending
+- `build_linux.sh` works on systems that block global `pip install`
+
+---
+
 ## [v2.0.0] — 2026-05-25
 
 ### Added

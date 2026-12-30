@@ -16,37 +16,16 @@ if ! command -v python3 &>/dev/null; then
     exit 1
 fi
 
-echo " [1/3] Installing packages..."
-pip3 install pyinstaller selenium --quiet
+echo " [1/3] Installing PyInstaller (in a local build folder)..."
+python3 -m venv build/venv || {
+    echo " [ERROR] Install: sudo apt install python3-venv"
+    exit 1
+}
+build/venv/bin/pip install pyinstaller --quiet
 
 echo " [2/3] Building binary..."
-pyinstaller \
-    --onefile --console \
-    --name "QEC-AutoFiller-Linux" \
-    --collect-all selenium \
-    --hidden-import selenium.webdriver.chrome.webdriver \
-    --hidden-import selenium.webdriver.chromium.webdriver \
-    --hidden-import selenium.webdriver.remote.webdriver \
-    --hidden-import selenium.webdriver.remote.remote_connection \
-    --hidden-import selenium.webdriver.remote.errorhandler \
-    --hidden-import selenium.webdriver.remote.command \
-    --hidden-import selenium.webdriver.remote.switch_to \
-    --hidden-import selenium.webdriver.remote.mobile \
-    --hidden-import selenium.webdriver.remote.webelement \
-    --hidden-import selenium.webdriver.common.driver_finder \
-    --hidden-import selenium.webdriver.common.selenium_manager \
-    --hidden-import selenium.webdriver.common.service \
-    --hidden-import selenium.webdriver.common.utils \
-    --hidden-import selenium.webdriver.common.by \
-    --hidden-import selenium.webdriver.common.keys \
-    --hidden-import selenium.webdriver.common.options \
-    --hidden-import selenium.webdriver.common.alert \
-    --hidden-import selenium.webdriver.support.ui \
-    --hidden-import selenium.webdriver.support.wait \
-    --hidden-import selenium.webdriver.support.expected_conditions \
-    --hidden-import selenium.webdriver.support.select \
-    --hidden-import selenium.common.exceptions \
-    QEC-FORM.py
+build/venv/bin/pyinstaller --onefile --console \
+    --name "QEC-AutoFiller-Linux" QEC-FORM.py
 
 echo " [3/3] Done!"
 echo ""
